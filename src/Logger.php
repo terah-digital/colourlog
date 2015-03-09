@@ -22,14 +22,14 @@ class Logger extends AbstractLogger
      * @var array $log_levels List of supported levels
      */
     protected $log_levels       = [
-        LogLevel::EMERGENCY => [1, 'white', 'red', 'default'],
-        LogLevel::ALERT     => [2, 'white', 'yellow', 'default'],
-        LogLevel::CRITICAL  => [3,'red', 'default', 'bold'],
-        LogLevel::ERROR     => [4,'red', 'default', 'default'],
-        LogLevel::WARNING   => [5, 'yellow', 'default', 'default'],
-        LogLevel::NOTICE    => [6, 'light_cyan', 'default', 'default'],
-        LogLevel::INFO      => [7, 'green', 'default', 'default'],
-        LogLevel::DEBUG     => [8, 'dark_gray', 'default', 'default'],
+        LogLevel::EMERGENCY => [1, 'white', 'red', 'default', 'EMERG'],
+        LogLevel::ALERT     => [2, 'white', 'yellow', 'default', 'ALERT'],
+        LogLevel::CRITICAL  => [3,'red', 'default', 'bold' , 'CRIT'],
+        LogLevel::ERROR     => [4,'red', 'default', 'default', 'ERROR'],
+        LogLevel::WARNING   => [5, 'yellow', 'default', 'default', 'WARN'],
+        LogLevel::NOTICE    => [6, 'light_cyan', 'default', 'default', 'NOTICE'],
+        LogLevel::INFO      => [7, 'green', 'default', 'default', 'INFO'],
+        LogLevel::DEBUG     => [8, 'dark_gray', 'default', 'default', 'DEBUG'],
     ];
 
     /**
@@ -117,7 +117,7 @@ class Logger extends AbstractLogger
         {
             throw new \InvalidArgumentException("Log level is invalid");
         }
-        $this->level = $this->log_levels[$level];
+        $this->level = $this->log_levels[$level][0];
         return $this;
     }
 
@@ -144,12 +144,8 @@ class Logger extends AbstractLogger
      */
     public function log($level, $message, array $context = [])
     {
-        $logLevel   = LogLevel::EMERGENCY;
-        $fore       = $back = $style = 'default';
-        if ( isset($this->log_levels[$level]) )
-        {
-            list($logLevel, $fore, $back, $style) = $this->log_levels[$level];
-        }
+        $logLevel   = isset($this->log_levels[$level]) ? $level : LogLevel::INFO;
+        list($logLevel, $fore, $back, $style) = $this->log_levels[$level];
         if ( $logLevel > $this->level )
         {
             return $this;
@@ -166,7 +162,7 @@ class Logger extends AbstractLogger
         $message .= empty($context) ? '' : PHP_EOL . print_r($context, true);
         $data = [
             'date'      => date('Y-m-d H:i:s'),
-            'level'     => strtoupper(str_pad($level, 9, ' ', STR_PAD_RIGHT)),
+            'level'     => strtoupper(str_pad($this->log_levels[$level][4], 6, ' ', STR_PAD_RIGHT)),
             'message'   => $message,
         ];
         return implode($this->separator, $data);
