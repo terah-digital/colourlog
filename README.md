@@ -23,7 +23,7 @@ $ composer require terah/colourlog
 ## Usage
 
 ``` php
-$skeleton = new League\Skeleton();
+$skeleton = new Terah\ColourLog();
 echo $skeleton->echoPhrase('Hello, League!');
 ```
 
