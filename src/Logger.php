@@ -148,11 +148,17 @@ class Logger extends AbstractLogger
         {
             return $this;
         }
+        $message = $this->formatMessage($level, $message, $context);
+        $this->write($this->colourize($message, $fore, $back, $style) . PHP_EOL);
+        return $this;
+    }
+
+    protected function formatMessage($level, $message, array $context = [])
+    {
         # Handle objects implementing __toString
         $message = (string) $message;
         $message .= PHP_EOL . print_r($context, true);
-        $this->write($this->colourize($message, $fore, $back, $style));
-        return $this;
+        return $message;
     }
 
     /**
