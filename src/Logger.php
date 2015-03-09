@@ -144,7 +144,7 @@ class Logger extends AbstractLogger
         {
             list($logLevel, $fore, $back, $style) = $this->log_levels[$level];
         }
-        if ( $this->log_levels[$logLevel] > $this->level )
+        if ( $logLevel > $this->level )
         {
             return $this;
         }
