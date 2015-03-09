@@ -29,12 +29,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Terah\\Colourlog\\": "src"
+            "Terah\\ColourLog\\": "src"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Terah\\Colourlog\\Test\\": "tests"
+            "Terah\\ColourLog\\Test\\": "tests"
         }
     },
     "extra": {
