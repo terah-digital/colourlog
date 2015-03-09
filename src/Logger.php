@@ -10,10 +10,13 @@ class Logger extends AbstractLogger
     /**  @var resource $resource The file handle */
     protected $resource         = null;
 
+    /** @var string $level */
     protected $level            = LogLevel::INFO;
 
+    /** @var bool $close_locally */
     protected $close_locally    = false;
 
+    protected $separator        = ' | ';
 
     /**
      * @var array $log_levels List of supported levels
@@ -29,6 +32,9 @@ class Logger extends AbstractLogger
         LogLevel::DEBUG     => [8, 'dark_gray', 'default', 'default'],
     ];
 
+    /**
+     * @var array
+     */
     protected $colours          = [
         'fore' => [
             'black'         => '0;30',
@@ -128,7 +134,7 @@ class Logger extends AbstractLogger
     }
 
     /**
-     * Log messages to a CLImate instance.
+     * Log messages to resource
      *
      * @param mixed          $level    The level of the log message
      * @param string|object  $message  If an object is passed it must implement __toString()
@@ -157,8 +163,13 @@ class Logger extends AbstractLogger
     {
         # Handle objects implementing __toString
         $message = (string) $message;
-        $message .= PHP_EOL . print_r($context, true);
-        return $message;
+        $message .= empty($context) ? '' : PHP_EOL . print_r($context, true);
+        $data = [
+            'date'      => date('Y-m-d H:i:s'),
+            'level'     => strtoupper(str_pad($level, 9, ' ', STR_PAD_RIGHT)),
+            'message'   => $message,
+        ];
+        return implode($this->separator, $data);
     }
 
     /**
