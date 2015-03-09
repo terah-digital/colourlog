@@ -7,10 +7,8 @@
 [![Quality Score](https://img.shields.io/scrutinizer/g/terah/colourlog.svg?style=flat-square)](https://scrutinizer-ci.com/g/terah/colourlog)
 [![Total Downloads](https://img.shields.io/packagist/dt/terah/colourlog.svg?style=flat-square)](https://packagist.org/packages/terah/colourlog)
 
-**Note:** Replace ```Terry Cullen``` ```terah``` ```http://terah.com.au``` ```terry@terah.com.au``` ```colourlog``` ```A colourful PSR3 Logger``` with theirs correct values in [README.md](README.md), [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), [LICENSE.md](LICENSE.md) and [composer.json](composer.json) files, then delete this line.
 
-This is where your description should go. Try and limit it to a paragraph or two, and maybe throw in a mention of what
-PSRs you support to avoid any confusion with users and contributors.
+A simple PSR3 compliant logger with basic colours.
 
 ## Install
 
@@ -23,8 +21,11 @@ $ composer require terah/colourlog
 ## Usage
 
 ``` php
-$skeleton = new Terah\ColourLog();
-echo $skeleton->echoPhrase('Hello, League!');
+$use_file_locking = false;
+$gzip_log = false;
+
+$logger = new Terah\ColourLog('/path/to/log', LogLevel::INFO, $use_file_locking, $gzip_log);
+$logger->error("Testing logger");
 ```
 
 ## Testing
