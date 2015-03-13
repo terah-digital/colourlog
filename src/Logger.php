@@ -13,23 +13,25 @@ class Logger extends AbstractLogger
     /** @var string $level */
     protected $level            = LogLevel::INFO;
 
-    /** @var bool $close_locally */
-    protected $close_locally    = false;
+    /** @var bool $closeLocally */
+    protected $closeLocally    = false;
+
+    protected $addDate         = true;
 
     protected $separator        = ' | ';
 
     /**
-     * @var array $log_levels List of supported levels
+     * @var array $logLevels List of supported levels
      */
-    protected $log_levels       = [
-        LogLevel::EMERGENCY => [1, 'white', 'red', 'default', 'EMERG'],
-        LogLevel::ALERT     => [2, 'white', 'yellow', 'default', 'ALERT'],
+    protected $logLevels       = [
+        LogLevel::EMERGENCY => [1, 'white', 'red', 'default', 'EMER'],
+        LogLevel::ALERT     => [2, 'white', 'yellow', 'default', 'ALER'],
         LogLevel::CRITICAL  => [3,'red', 'default', 'bold' , 'CRIT'],
-        LogLevel::ERROR     => [4,'red', 'default', 'default', 'ERROR'],
+        LogLevel::ERROR     => [4,'red', 'default', 'default', 'ERRO'],
         LogLevel::WARNING   => [5, 'yellow', 'default', 'default', 'WARN'],
-        LogLevel::NOTICE    => [6, 'light_cyan', 'default', 'default', 'NOTICE'],
+        LogLevel::NOTICE    => [6, 'cyan', 'default', 'default', 'NOTE'],
         LogLevel::INFO      => [7, 'green', 'default', 'default', 'INFO'],
-        LogLevel::DEBUG     => [8, 'dark_gray', 'default', 'default', 'DEBUG'],
+        LogLevel::DEBUG     => [8, 'dark_gray', 'default', 'default', 'DEBU'],
     ];
 
     /**
@@ -51,6 +53,7 @@ class Logger extends AbstractLogger
             'light_purple'  => '1;35',
             'brown'         => '0;33',
             'yellow'        => '1;33',
+            'magenta'       => '0;35',
             'light_gray'    => '0;37',
             'white'         => '1;37',
         ],
@@ -71,40 +74,42 @@ class Logger extends AbstractLogger
     /**
      * @param mixed  $resource
      * @param string $level
-     * @param bool   $use_locking
-     * @param bool   $gzip_file
+     * @param bool   $useLocking
+     * @param bool   $gzipFile
+     * @param bool   $addDate
      */
-    public function __construct($resource, $level=LogLevel::INFO, $use_locking=false, $gzip_file=false)
+    public function __construct($resource, $level=LogLevel::INFO, $useLocking=false, $gzipFile=false, $addDate=true)
     {
-        $this->resource    = $resource;
+        $this->resource     = $resource;
         $this->setLogLevel($level);
-        $this->use_locking = $use_locking;
-        $this->gzip_file   = $gzip_file;
+        $this->useLocking   = $useLocking;
+        $this->gzipFile     = $gzipFile;
+        $this->addDate      = $addDate;
     }
 
     /**
      * @param      $string
-     * @param null $foreground_color
-     * @param null $background_color
+     * @param null $foregroundColor
+     * @param null $backgroundColor
      * @param bool $bold
      * @return string
      */
-    public function colourize($string, $foreground_color = null, $background_color = null, $bold=false)
+    public function colourize($string, $foregroundColor = null, $backgroundColor = null, $bold=false)
     {
-        $colored_string = '';
+        $coloredString = '';
         // Check if given foreground color found
-        if ( isset($this->colours['fore'][$foreground_color]) )
+        if ( isset($this->colours['fore'][$foregroundColor]) )
         {
-            $colored_string .= "\033[" . $this->colours['fore'][$foreground_color] . "m";
+            $coloredString .= "\033[" . $this->colours['fore'][$foregroundColor] . "m";
         }
         // Check if given background color found
-        if ( isset($this->colours['back'][$background_color]) )
+        if ( isset($this->colours['back'][$backgroundColor]) )
         {
-            $colored_string .= "\033[" . $this->colours['back'][$background_color] . "m";
+            $coloredString .= "\033[" . $this->colours['back'][$backgroundColor] . "m";
         }
         // Add string and end coloring
-        $colored_string .=  $string . "\033[0m";
-        return $colored_string;
+        $coloredString .=  $string . "\033[0m";
+        return $coloredString;
     }
 
     /**
@@ -113,23 +118,29 @@ class Logger extends AbstractLogger
      */
     public function setLogLevel($level)
     {
-        if ( ! isset($this->log_levels[$level]) )
+        if ( ! isset($this->logLevels[$level]) )
         {
             throw new \InvalidArgumentException("Log level is invalid");
         }
-        $this->level = $this->log_levels[$level][0];
+        $this->level = $this->logLevels[$level][0];
         return $this;
     }
 
+    /**
+     * @return $this
+     */
     public function lock()
     {
-        $this->use_locking = true;
+        $this->useLocking = true;
         return $this;
     }
 
+    /**
+     * @return $this
+     */
     public function gzipped()
     {
-        $this->gzip_file = true;
+        $this->gzipFile = true;
         return $this;
     }
 
@@ -144,8 +155,8 @@ class Logger extends AbstractLogger
      */
     public function log($level, $message, array $context = [])
     {
-        $logLevel   = isset($this->log_levels[$level]) ? $level : LogLevel::INFO;
-        list($logLevel, $fore, $back, $style) = $this->log_levels[$level];
+        $level = isset($this->logLevels[$level]) ? $level : LogLevel::INFO;
+        list($logLevel, $fore, $back, $style) = $this->logLevels[$level];
         if ( $logLevel > $this->level )
         {
             return $this;
@@ -155,16 +166,20 @@ class Logger extends AbstractLogger
         return $this;
     }
 
+    /**
+     * @param       $level
+     * @param       $message
+     * @param array $context
+     * @return string
+     */
     protected function formatMessage($level, $message, array $context = [])
     {
         # Handle objects implementing __toString
-        $message = (string) $message;
-        $message .= empty($context) ? '' : PHP_EOL . print_r($context, true);
-        $data = [
-            'date'      => date('Y-m-d H:i:s'),
-            'level'     => strtoupper(str_pad($this->log_levels[$level][4], 6, ' ', STR_PAD_RIGHT)),
-            'message'   => $message,
-        ];
+        $message            = (string) $message;
+        $message            .= empty($context) ? '' : PHP_EOL . print_r($context, true);
+        $data               = $this->addDate ? ['date' => date('Y-m-d H:i:s')] : [];
+        $data['level']      = strtoupper(str_pad($this->logLevels[$level][4], 4, ' ', STR_PAD_RIGHT));
+        $data['message']    = $message;
         return implode($this->separator, $data);
     }
 
@@ -176,38 +191,45 @@ class Logger extends AbstractLogger
     public function write($content)
     {
         $resource = $this->getResource();
-        if ($this->use_locking)
+        if ( $this->useLocking )
         {
             flock($resource, LOCK_EX);
         }
         gzwrite($resource, $content);
-        if ($this->use_locking)
+        if ( $this->useLocking )
         {
             flock($resource, LOCK_UN);
         }
     }
 
+    /**
+     * @return mixed|resource
+     * @throws \Exception
+     */
     protected function getResource()
     {
-        if (is_resource($this->resource))
+        if ( is_resource($this->resource) )
         {
             return $this->resource;
         }
-        $this->close_locally = true;
-        if (!is_writable($this->resource))
+        $this->closeLocally = true;
+        if ( ! is_writable($this->resource) )
         {
             throw new \Exception("The resource [{$this->resource}] is not writable");
         }
-        if (!($this->resource = $this->openResource()))
+        if ( !($this->resource = $this->openResource()) )
         {
             throw new \Exception("The resource could not be opened");
         }
         return $this->resource;
     }
 
+    /**
+     * @return resource
+     */
     protected function openResource()
     {
-        if ($this->gzip_file)
+        if ($this->gzipFile)
         {
             return gzopen($this->resource, 'a');
         }
@@ -216,7 +238,7 @@ class Logger extends AbstractLogger
 
     public function _destruct()
     {
-        if ($this->close_locally)
+        if ($this->closeLocally)
         {
             gzclose($this->getResource());
         }
