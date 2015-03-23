@@ -27,7 +27,7 @@ class LoggerTest extends \PHPUnit_Framework_TestCase
     {
         $this->logger->setLogLevel(LogLevel::DEBUG);
         $this->logger->debug('TESTING');
-        $this->assertSame("[1;30m[49mDEBU | TESTING[0m\n", $this->readLastLogLine());
+        $this->assertSame("[1;30m[49mDEBUG | TESTING[0m\n", $this->readLastLogLine());
         $this->logfile = fopen('php://temp', 'r+');
         $this->logger->setLogLevel(LogLevel::INFO);
         $this->logger->debug('TESTING');
@@ -38,7 +38,7 @@ class LoggerTest extends \PHPUnit_Framework_TestCase
     {
         $this->logger->setLogLevel(LogLevel::INFO);
         $this->logger->info('TESTING');
-        $this->assertSame("[0;32m[49mINFO | TESTING[0m\n", $this->readLastLogLine());
+        $this->assertSame("[0;32m[49mINFO  | TESTING[0m\n", $this->readLastLogLine());
         $this->logfile = fopen('php://temp', 'r+');
         $this->logger->setLogLevel(LogLevel::NOTICE);
         $this->logger->debug('TESTING');
@@ -49,7 +49,7 @@ class LoggerTest extends \PHPUnit_Framework_TestCase
     {
         $this->logger->setLogLevel(LogLevel::NOTICE);
         $this->logger->notice('TESTING');
-        $this->assertSame("[0;36m[49mNOTE | TESTING[0m\n", $this->readLastLogLine());
+        $this->assertSame("[0;36m[49mNOTE  | TESTING[0m\n", $this->readLastLogLine());
         $this->logfile = fopen('php://temp', 'r+');
         $this->logger->setLogLevel(LogLevel::WARNING);
         $this->logger->debug('TESTING');
@@ -60,7 +60,7 @@ class LoggerTest extends \PHPUnit_Framework_TestCase
     {
         $this->logger->setLogLevel(LogLevel::WARNING);
         $this->logger->warning('TESTING');
-        $this->assertSame("[1;33m[49mWARN | TESTING[0m\n", $this->readLastLogLine());
+        $this->assertSame("[1;33m[49mWARN  | TESTING[0m\n", $this->readLastLogLine());
         $this->logfile = fopen('php://temp', 'r+');
         $this->logger->setLogLevel(LogLevel::ERROR);
         $this->logger->debug('TESTING');
@@ -71,7 +71,7 @@ class LoggerTest extends \PHPUnit_Framework_TestCase
     {
         $this->logger->setLogLevel(LogLevel::ERROR);
         $this->logger->error('TESTING');
-        $this->assertSame("[0;31m[49mERRO | TESTING[0m\n", $this->readLastLogLine());
+        $this->assertSame("[0;31m[49mERROR | TESTING[0m\n", $this->readLastLogLine());
         $this->logfile = fopen('php://temp', 'r+');
         $this->logger->setLogLevel(LogLevel::CRITICAL);
         $this->logger->debug('TESTING');
@@ -82,7 +82,7 @@ class LoggerTest extends \PHPUnit_Framework_TestCase
     {
         $this->logger->setLogLevel(LogLevel::CRITICAL);
         $this->logger->critical('TESTING');
-        $this->assertSame("[0;31m[49mCRIT | TESTING[0m\n", $this->readLastLogLine());
+        $this->assertSame("[0;31m[49mCRIT  | TESTING[0m\n", $this->readLastLogLine());
         $this->logfile = fopen('php://temp', 'r+');
         $this->logger->setLogLevel(LogLevel::EMERGENCY);
         $this->logger->debug('TESTING');
@@ -93,7 +93,7 @@ class LoggerTest extends \PHPUnit_Framework_TestCase
     {
         $this->logger->setLogLevel(LogLevel::EMERGENCY);
         $this->logger->emergency('TESTING');
-        $this->assertSame("[1;37m[41mEMER | TESTING[0m\n", $this->readLastLogLine());
+        $this->assertSame("[1;37m[41mEMERG | TESTING[0m\n", $this->readLastLogLine());
     }
 
     public function testGzipped()
@@ -105,7 +105,7 @@ class LoggerTest extends \PHPUnit_Framework_TestCase
     {
         $this->logger->log(LogLevel::DEBUG, 'TESTING');
         $output = $this->readLastLogLine();
-        $this->assertSame("[1;30m[49mDEBU | TESTING[0m\n", $output);
+        $this->assertSame("[1;30m[49mDEBUG | TESTING[0m\n", $output);
     }
 
 
