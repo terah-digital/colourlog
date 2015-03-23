@@ -14,9 +14,9 @@ class Logger extends AbstractLogger
     protected $level            = LogLevel::INFO;
 
     /** @var bool $closeLocally */
-    protected $closeLocally    = false;
+    protected $closeLocally     = false;
 
-    protected $addDate         = true;
+    protected $addDate          = true;
 
     protected $separator        = ' | ';
 
@@ -24,14 +24,14 @@ class Logger extends AbstractLogger
      * @var array $logLevels List of supported levels
      */
     protected $logLevels       = [
-        LogLevel::EMERGENCY => [1, 'white', 'red', 'default', 'EMER'],
-        LogLevel::ALERT     => [2, 'white', 'yellow', 'default', 'ALER'],
+        LogLevel::EMERGENCY => [1, 'white', 'red', 'default', 'EMERG'],
+        LogLevel::ALERT     => [2, 'white', 'yellow', 'default', 'ALERT'],
         LogLevel::CRITICAL  => [3,'red', 'default', 'bold' , 'CRIT'],
-        LogLevel::ERROR     => [4,'red', 'default', 'default', 'ERRO'],
+        LogLevel::ERROR     => [4,'red', 'default', 'default', 'ERROR'],
         LogLevel::WARNING   => [5, 'yellow', 'default', 'default', 'WARN'],
         LogLevel::NOTICE    => [6, 'cyan', 'default', 'default', 'NOTE'],
         LogLevel::INFO      => [7, 'green', 'default', 'default', 'INFO'],
-        LogLevel::DEBUG     => [8, 'dark_gray', 'default', 'default', 'DEBU'],
+        LogLevel::DEBUG     => [8, 'dark_gray', 'default', 'default', 'DEBUG'],
     ];
 
     /**
@@ -178,7 +178,7 @@ class Logger extends AbstractLogger
         $message            = (string) $message;
         $message            .= empty($context) ? '' : PHP_EOL . print_r($context, true);
         $data               = $this->addDate ? ['date' => date('Y-m-d H:i:s')] : [];
-        $data['level']      = strtoupper(str_pad($this->logLevels[$level][4], 4, ' ', STR_PAD_RIGHT));
+        $data['level']      = strtoupper(str_pad($this->logLevels[$level][4], 5, ' ', STR_PAD_RIGHT));
         $data['message']    = $message;
         return implode($this->separator, $data);
     }
