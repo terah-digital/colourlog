@@ -20,6 +20,7 @@ class Logger extends AbstractLogger
 
     protected $separator        = ' | ';
 
+    protected $formatter        = null;
     /**
      * @var array $logLevels List of supported levels
      */
@@ -145,6 +146,17 @@ class Logger extends AbstractLogger
     }
 
     /**
+     * @param callable $fnFormatter
+     *
+     * @return $this
+     */
+    public function formatter(callable $fnFormatter)
+    {
+        $this->formatter = $fnFormatter;
+        return $this;
+    }
+
+    /**
      * Log messages to resource
      *
      * @param mixed          $level    The level of the log message
@@ -161,7 +173,14 @@ class Logger extends AbstractLogger
         {
             return $this;
         }
-        $message = $this->formatMessage($level, $message, $context);
+        if ( is_callable($this->formatter) )
+        {
+            $message = $this->formatter->__invoke($this->logLevels[$level][4], $message, $context);
+        }
+        else
+        {
+            $message = $this->formatMessage($level, $message, $context);
+        }
         $this->write($this->colourize($message, $fore, $back, $style) . PHP_EOL);
         return $this;
     }
