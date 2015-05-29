@@ -1,0 +1,26 @@
+<?php
+
+namespace Terah\ColourLog;
+
+use Psr\Log\LoggerInterface;
+
+/**
+ * Basic Implementation of LoggerAwareInterface.
+ */
+trait LoggerTrait
+{
+    /** @var LoggerInterface */
+    protected $logger;
+
+    /**
+     * Sets a logger.
+     *
+     * @param LoggerInterface $logger
+     * @return $this
+     */
+    public function setLogger(LoggerInterface $logger)
+    {
+        $this->logger = $logger;
+        return $this;
+    }
+}

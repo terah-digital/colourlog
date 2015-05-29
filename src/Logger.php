@@ -89,6 +89,16 @@ class Logger extends AbstractLogger
     }
 
     /**
+     * @param $resource
+     * @return $this
+     */
+    public function setLogFile($resource)
+    {
+        $this->resource     = $resource;
+        return $this;
+    }
+
+    /**
      * @param      $string
      * @param null $foregroundColor
      * @param null $backgroundColor
