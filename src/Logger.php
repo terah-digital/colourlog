@@ -38,7 +38,7 @@ class Logger extends AbstractLogger
     /**
      * @var array
      */
-    protected $colours          = [
+    static protected $colours   = [
         'fore' => [
             'black'         => '0;30',
             'dark_gray'     => '1;30',
@@ -105,22 +105,27 @@ class Logger extends AbstractLogger
      * @param bool $bold
      * @return string
      */
-    public function colourize($string, $foregroundColor = null, $backgroundColor = null, $bold=false)
+    static public function addColour($string, $foregroundColor = null, $backgroundColor = null, $bold=false)
     {
         $coloredString = '';
         // Check if given foreground color found
-        if ( isset($this->colours['fore'][$foregroundColor]) )
+        if ( isset(static::$colours['fore'][$foregroundColor]) )
         {
-            $coloredString .= "\033[" . $this->colours['fore'][$foregroundColor] . "m";
+            $coloredString .= "\033[" . static::$colours['fore'][$foregroundColor] . "m";
         }
         // Check if given background color found
-        if ( isset($this->colours['back'][$backgroundColor]) )
+        if ( isset(static::$colours['back'][$backgroundColor]) )
         {
-            $coloredString .= "\033[" . $this->colours['back'][$backgroundColor] . "m";
+            $coloredString .= "\033[" . static::$colours['back'][$backgroundColor] . "m";
         }
         // Add string and end coloring
         $coloredString .=  $string . "\033[0m";
         return $coloredString;
+    }
+
+    public function colourize($string, $foregroundColor = null, $backgroundColor = null, $bold=false)
+    {
+        return static::addColour($string, $foregroundColor, $backgroundColor, $bold);
     }
 
     /**
@@ -241,14 +246,16 @@ class Logger extends AbstractLogger
         {
             return $this->resource;
         }
+        $fileName = $this->resource;
         $this->closeLocally = true;
-        if ( ! is_writable($this->resource) )
+        if ( ! is_writable($fileName) )
         {
-            throw new \Exception("The resource [{$this->resource}] is not writable");
+            throw new \Exception("The resource [{$fileName}] is not writable");
         }
-        if ( !($this->resource = $this->openResource()) )
+        $this->resource = $this->openResource();
+        if ( ! is_resource($this->resource) )
         {
-            throw new \Exception("The resource could not be opened");
+            throw new \Exception("The resource ({$fileName}) could not be opened");
         }
         return $this->resource;
     }
@@ -265,7 +272,7 @@ class Logger extends AbstractLogger
         return fopen($this->resource, 'a');
     }
 
-    public function _destruct()
+    public function __destruct()
     {
         if ($this->closeLocally)
         {
