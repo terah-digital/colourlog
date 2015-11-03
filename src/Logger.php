@@ -210,7 +210,7 @@ class Logger extends AbstractLogger
     {
         # Handle objects implementing __toString
         $message            = (string) $message;
-        $message            .= empty($context) ? '' : PHP_EOL . print_r($context, true);
+        $message            .= empty($context) ? '' : PHP_EOL . json_encode($context, JSON_PRETTY_PRINT);
         $data               = $this->addDate ? ['date' => date('Y-m-d H:i:s')] : [];
         $data['level']      = strtoupper(str_pad($this->logLevels[$level][4], 5, ' ', STR_PAD_RIGHT));
         $data['message']    = $message;
