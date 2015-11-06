@@ -123,6 +123,13 @@ class Logger extends AbstractLogger
         return $coloredString;
     }
 
+    /**
+     * @param            $string
+     * @param null       $foregroundColor
+     * @param null       $backgroundColor
+     * @param bool|false $bold
+     * @return string
+     */
     public function colourize($string, $foregroundColor = null, $backgroundColor = null, $bold=false)
     {
         return static::addColour($string, $foregroundColor, $backgroundColor, $bold);
@@ -210,7 +217,7 @@ class Logger extends AbstractLogger
     {
         # Handle objects implementing __toString
         $message            = (string) $message;
-        $message            .= empty($context) ? '' : PHP_EOL . json_encode($context, JSON_PRETTY_PRINT);
+        $message            .= empty($context) ? '' : PHP_EOL . json_encode($context, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
         $data               = $this->addDate ? ['date' => date('Y-m-d H:i:s')] : [];
         $data['level']      = strtoupper(str_pad($this->logLevels[$level][4], 5, ' ', STR_PAD_RIGHT));
         $data['message']    = $message;
