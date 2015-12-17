@@ -21,6 +21,9 @@ class Logger extends AbstractLogger
     protected $separator        = ' | ';
 
     protected $formatter        = null;
+
+    protected $lastLogEntry     = '';
+
     /**
      * @var array $logLevels List of supported levels
      */
@@ -105,7 +108,7 @@ class Logger extends AbstractLogger
      * @param bool $bold
      * @return string
      */
-    static public function addColour($string, $foregroundColor = null, $backgroundColor = null, $bold=false)
+    public static function addColour($string, $foregroundColor = null, $backgroundColor = null, $bold=false)
     {
         $coloredString = '';
         // Check if given foreground color found
@@ -203,6 +206,7 @@ class Logger extends AbstractLogger
         {
             $message = $this->formatMessage($level, $message, $context);
         }
+        $this->lastLogEntry = $message;
         $this->write($this->colourize($message, $fore, $back, $style) . PHP_EOL);
         return $this;
     }
@@ -265,6 +269,11 @@ class Logger extends AbstractLogger
             throw new \Exception("The resource ({$fileName}) could not be opened");
         }
         return $this->resource;
+    }
+
+    public function getLastLogEntry()
+    {
+        return $this->lastLogEntry;
     }
 
     /**
