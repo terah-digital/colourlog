@@ -24,7 +24,7 @@ $ composer require terah/colourlog
 $use_file_locking = false;
 $gzip_log = false;
 
-$logger = new Terah\ColourLog('/path/to/log', LogLevel::INFO, $use_file_locking, $gzip_log);
+$logger = new \Terah\ColourLog\Logger('/path/to/log', \Psr\Log\LogLevel::INFO, $use_file_locking, $gzip_log);
 $logger->error("Testing logger");
 ```
 
