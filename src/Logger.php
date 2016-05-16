@@ -24,6 +24,10 @@ class Logger extends AbstractLogger
 
     protected $lastLogEntry     = '';
 
+    protected $gzipFile         = null;
+
+    protected $useLocking       = false;
+
     /**
      * @var array $logLevels List of supported levels
      */
