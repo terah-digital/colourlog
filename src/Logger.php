@@ -112,7 +112,7 @@ class Logger extends AbstractLogger
      * @param bool $bold
      * @return string
      */
-    public static function addColour($string, $foregroundColor = null, $backgroundColor = null, $bold=false)
+    public static function addColour($string, $foregroundColor=null, $backgroundColor=null, $bold=false)
     {
         $coloredString = '';
         // Check if given foreground color found
@@ -263,7 +263,7 @@ class Logger extends AbstractLogger
         }
         $fileName = $this->resource;
         $this->closeLocally = true;
-        if ( ! is_writable($fileName) )
+        if ( ! in_array($fileName, ['php://stdout', 'php://stderr']) && ! is_writable($fileName) )
         {
             throw new \Exception("The resource [{$fileName}] is not writable");
         }
@@ -275,6 +275,9 @@ class Logger extends AbstractLogger
         return $this->resource;
     }
 
+    /**
+     * @return string
+     */
     public function getLastLogEntry()
     {
         return $this->lastLogEntry;
@@ -285,7 +288,7 @@ class Logger extends AbstractLogger
      */
     protected function openResource()
     {
-        if ($this->gzipFile)
+        if ( $this->gzipFile )
         {
             return gzopen($this->resource, 'a');
         }
