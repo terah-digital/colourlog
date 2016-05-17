@@ -23,4 +23,14 @@ trait LoggerTrait
         $this->logger = $logger;
         return $this;
     }
+
+    /**
+     * Gets a logger.
+     *
+     * @return LoggerInterface
+     */
+    public function getCache()
+    {
+        return $this->logger;
+    }
 }
