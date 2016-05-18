@@ -29,7 +29,7 @@ trait LoggerTrait
      *
      * @return LoggerInterface
      */
-    public function getCache()
+    public function getLogger()
     {
         return $this->logger;
     }
