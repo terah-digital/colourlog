@@ -263,10 +263,6 @@ class Logger extends AbstractLogger
         }
         $fileName = $this->resource;
         $this->closeLocally = true;
-        if ( ! in_array($fileName, ['php://stdout', 'php://stderr']) && ! is_writable($fileName) )
-        {
-            throw new \Exception("The resource [{$fileName}] is not writable");
-        }
         $this->resource = $this->openResource();
         if ( ! is_resource($this->resource) )
         {
