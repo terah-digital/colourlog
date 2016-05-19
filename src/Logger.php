@@ -16,16 +16,22 @@ class Logger extends AbstractLogger
     /** @var bool $closeLocally */
     protected $closeLocally     = false;
 
+    /** @var bool */
     protected $addDate          = true;
 
+    /** @var string  */
     protected $separator        = ' | ';
 
+    /** @var \Closure */
     protected $formatter        = null;
 
+    /** @var string  */
     protected $lastLogEntry     = '';
 
+    /** @var bool|null  */
     protected $gzipFile         = null;
 
+    /** @var bool  */
     protected $useLocking       = false;
 
     /**
@@ -114,6 +120,8 @@ class Logger extends AbstractLogger
      */
     public static function addColour($string, $foregroundColor=null, $backgroundColor=null, $bold=false)
     {
+        // todo: support bold
+        unset($bold);
         $coloredString = '';
         // Check if given foreground color found
         if ( isset(static::$colours['fore'][$foregroundColor]) )
