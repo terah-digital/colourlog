@@ -269,9 +269,9 @@ class Logger extends AbstractLogger
         {
             return $this->resource;
         }
-        $fileName = $this->resource;
-        $this->closeLocally = true;
-        $this->resource = $this->openResource();
+        $fileName               = $this->resource;
+        $this->closeLocally     = true;
+        $this->resource         = $this->openResource();
         if ( ! is_resource($this->resource) )
         {
             throw new \Exception("The resource ({$fileName}) could not be opened");
