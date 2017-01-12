@@ -7,6 +7,26 @@ use Psr\Log\LogLevel;
 
 class Logger extends AbstractLogger
 {
+    const BLACK         = 'black';
+    const DARK_GRAY     = 'dark_gray';
+    const BLUE          = 'blue';
+    const LIGHT_BLUE    = 'light_blue';
+    const GREEN         = 'green';
+    const LIGHT_GREEN   = 'light_green';
+    const CYAN          = 'cyan';
+    const LIGHT_CYAN    = 'light_cyan';
+    const RED           = 'red';
+    const LIGHT_RED     = 'light_red';
+    const PURPLE        = 'purple';
+    const LIGHT_PURPLE  = 'light_purple';
+    const BROWN         = 'brown';
+    const YELLOW        = 'yellow';
+    const MAGENTA       = 'magenta';
+    const LIGHT_GRAY    = 'light_gray';
+    const WHITE         = 'white';
+    const DEFAULT       = 'default';
+    const BOLD          = 'bold';
+
     /**  @var resource $resource The file handle */
     protected $resource         = null;
 
@@ -37,15 +57,15 @@ class Logger extends AbstractLogger
     /**
      * @var array $logLevels List of supported levels
      */
-    protected $logLevels       = [
-        LogLevel::EMERGENCY => [1, 'white', 'red', 'default', 'EMERG'],
-        LogLevel::ALERT     => [2, 'white', 'yellow', 'default', 'ALERT'],
-        LogLevel::CRITICAL  => [3,'red', 'default', 'bold' , 'CRIT'],
-        LogLevel::ERROR     => [4,'red', 'default', 'default', 'ERROR'],
-        LogLevel::WARNING   => [5, 'yellow', 'default', 'default', 'WARN'],
-        LogLevel::NOTICE    => [6, 'cyan', 'default', 'default', 'NOTE'],
-        LogLevel::INFO      => [7, 'green', 'default', 'default', 'INFO'],
-        LogLevel::DEBUG     => [8, 'dark_gray', 'default', 'default', 'DEBUG'],
+    static protected $logLevels       = [
+        LogLevel::EMERGENCY => [1, self::WHITE, self::RED, self::DEFAULT, 'EMERG'],
+        LogLevel::ALERT     => [2, self::WHITE, self::YELLOW, self::DEFAULT, 'ALERT'],
+        LogLevel::CRITICAL  => [3,self::RED, self::DEFAULT, self::BOLD , 'CRIT'],
+        LogLevel::ERROR     => [4,self::RED, self::DEFAULT, self::DEFAULT, 'ERROR'],
+        LogLevel::WARNING   => [5, self::YELLOW, self::DEFAULT, self::DEFAULT, 'WARN'],
+        LogLevel::NOTICE    => [6, self::CYAN, self::DEFAULT, self::DEFAULT, 'NOTE'],
+        LogLevel::INFO      => [7, self::GREEN, self::DEFAULT, self::DEFAULT, 'INFO'],
+        LogLevel::DEBUG     => [8, self::DARK_GRAY, self::DEFAULT, self::DEFAULT, 'DEBUG'],
     ];
 
     /**
@@ -53,36 +73,36 @@ class Logger extends AbstractLogger
      */
     static protected $colours   = [
         'fore' => [
-            'black'         => '0;30',
-            'dark_gray'     => '1;30',
-            'blue'          => '0;34',
-            'light_blue'    => '1;34',
-            'green'         => '0;32',
-            'light_green'   => '1;32',
-            'cyan'          => '0;36',
-            'light_cyan'    => '1;36',
-            'red'           => '0;31',
-            'light_red'     => '1;31',
-            'purple'        => '0;35',
-            'light_purple'  => '1;35',
-            'brown'         => '0;33',
-            'yellow'        => '1;33',
-            'magenta'       => '0;35',
-            'light_gray'    => '0;37',
-            'white'         => '1;37',
+            self::BLACK         => '0;30',
+            self::DARK_GRAY     => '1;30',
+            self::BLUE          => '0;34',
+            self::LIGHT_BLUE    => '1;34',
+            self::GREEN         => '0;32',
+            self::LIGHT_GREEN   => '1;32',
+            self::CYAN          => '0;36',
+            self::LIGHT_CYAN    => '1;36',
+            self::RED           => '0;31',
+            self::LIGHT_RED     => '1;31',
+            self::PURPLE        => '0;35',
+            self::LIGHT_PURPLE  => '1;35',
+            self::BROWN         => '0;33',
+            self::YELLOW        => '1;33',
+            self::MAGENTA       => '0;35',
+            self::LIGHT_GRAY    => '0;37',
+            self::WHITE         => '1;37',
         ],
         'back'  => [
-            'default'       => '49',
-            'black'         => '40',
-            'red'           => '41',
-            'green'         => '42',
-            'yellow'        => '43',
-            'blue'          => '44',
-            'magenta'       => '45',
-            'cyan'          => '46',
-            'light_gray'    => '47',
+            self::DEFAULT       => '49',
+            self::BLACK         => '40',
+            self::RED           => '41',
+            self::GREEN         => '42',
+            self::YELLOW        => '43',
+            self::BLUE          => '44',
+            self::MAGENTA       => '45',
+            self::CYAN          => '46',
+            self::LIGHT_GRAY    => '47',
         ],
-        'bold' => [],
+        self::BOLD => [],
     ];
 
     /**
@@ -108,6 +128,7 @@ class Logger extends AbstractLogger
     public function setLogFile($resource)
     {
         $this->resource     = $resource;
+
         return $this;
     }
 
@@ -135,6 +156,7 @@ class Logger extends AbstractLogger
         }
         // Add string and end coloring
         $coloredString .=  $string . "\033[0m";
+
         return $coloredString;
     }
 
@@ -156,11 +178,12 @@ class Logger extends AbstractLogger
      */
     public function setLogLevel($level)
     {
-        if ( ! isset($this->logLevels[$level]) )
+        if ( ! isset(static::$logLevels[$level]) )
         {
             throw new \InvalidArgumentException("Log level is invalid");
         }
-        $this->level = $this->logLevels[$level][0];
+        $this->level = static::$logLevels[$level][0];
+
         return $this;
     }
 
@@ -170,6 +193,7 @@ class Logger extends AbstractLogger
     public function lock()
     {
         $this->useLocking = true;
+
         return $this;
     }
 
@@ -179,6 +203,7 @@ class Logger extends AbstractLogger
     public function gzipped()
     {
         $this->gzipFile = true;
+
         return $this;
     }
 
@@ -190,6 +215,7 @@ class Logger extends AbstractLogger
     public function formatter(callable $fnFormatter)
     {
         $this->formatter = $fnFormatter;
+
         return $this;
     }
 
@@ -204,15 +230,15 @@ class Logger extends AbstractLogger
      */
     public function log($level, $message, array $context = [])
     {
-        $level = isset($this->logLevels[$level]) ? $level : LogLevel::INFO;
-        list($logLevel, $fore, $back, $style) = $this->logLevels[$level];
+        $level = isset(static::$logLevels[$level]) ? $level : LogLevel::INFO;
+        list($logLevel, $fore, $back, $style) = static::$logLevels[$level];
         if ( $logLevel > $this->level )
         {
             return $this;
         }
         if ( is_callable($this->formatter) )
         {
-            $message = $this->formatter->__invoke($this->logLevels[$level][4], $message, $context);
+            $message = $this->formatter->__invoke(static::$logLevels[$level][4], $message, $context);
         }
         else
         {
@@ -220,7 +246,22 @@ class Logger extends AbstractLogger
         }
         $this->lastLogEntry = $message;
         $this->write($this->colourize($message, $fore, $back, $style) . PHP_EOL);
+
         return $this;
+    }
+
+    /**
+     * @param $style
+     * @param $message
+     * @return string
+     */
+    public static function style($style, $message)
+    {
+        $style = isset(static::$logLevels[$style]) ? $style : LogLevel::INFO;
+        list($logLevel, $fore, $back, $style) = static::$logLevels[$style];
+        unset($logLevel);
+
+        return static::addColour($message, $fore, $back, $style);
     }
 
     /**
@@ -235,8 +276,9 @@ class Logger extends AbstractLogger
         $message            = (string) $message;
         $message            .= empty($context) ? '' : PHP_EOL . json_encode($context, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
         $data               = $this->addDate ? ['date' => date('Y-m-d H:i:s')] : [];
-        $data['level']      = strtoupper(str_pad($this->logLevels[$level][4], 5, ' ', STR_PAD_RIGHT));
+        $data['level']      = strtoupper(str_pad(static::$logLevels[$level][4], 5, ' ', STR_PAD_RIGHT));
         $data['message']    = $message;
+
         return implode($this->separator, $data);
     }
 
@@ -276,6 +318,7 @@ class Logger extends AbstractLogger
         {
             throw new \Exception("The resource ({$fileName}) could not be opened");
         }
+
         return $this->resource;
     }
 
@@ -296,6 +339,7 @@ class Logger extends AbstractLogger
         {
             return gzopen($this->resource, 'a');
         }
+
         return fopen($this->resource, 'a');
     }
 
