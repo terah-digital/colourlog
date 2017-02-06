@@ -1,8 +1,9 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace Terah\ColourLog;
 
 use Psr\Log\AbstractLogger;
+use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
 
 class Logger extends AbstractLogger
@@ -58,14 +59,14 @@ class Logger extends AbstractLogger
      * @var array $logLevels List of supported levels
      */
     static protected $logLevels       = [
-        LogLevel::EMERGENCY => [1, self::WHITE, self::RED, self::DEFAULT, 'EMERG'],
-        LogLevel::ALERT     => [2, self::WHITE, self::YELLOW, self::DEFAULT, 'ALERT'],
-        LogLevel::CRITICAL  => [3,self::RED, self::DEFAULT, self::BOLD , 'CRIT'],
-        LogLevel::ERROR     => [4,self::RED, self::DEFAULT, self::DEFAULT, 'ERROR'],
-        LogLevel::WARNING   => [5, self::YELLOW, self::DEFAULT, self::DEFAULT, 'WARN'],
-        LogLevel::NOTICE    => [6, self::CYAN, self::DEFAULT, self::DEFAULT, 'NOTE'],
-        LogLevel::INFO      => [7, self::GREEN, self::DEFAULT, self::DEFAULT, 'INFO'],
-        LogLevel::DEBUG     => [8, self::DARK_GRAY, self::DEFAULT, self::DEFAULT, 'DEBUG'],
+        LogLevel::EMERGENCY => [1, self::WHITE,       self::RED,      self::DEFAULT,  'EMERG'],
+        LogLevel::ALERT     => [2, self::WHITE,       self::YELLOW,   self::DEFAULT,  'ALERT'],
+        LogLevel::CRITICAL  => [3, self::RED,         self::DEFAULT,  self::BOLD ,    'CRIT'],
+        LogLevel::ERROR     => [4, self::RED,         self::DEFAULT,  self::DEFAULT,  'ERROR'],
+        LogLevel::WARNING   => [5, self::YELLOW,      self::DEFAULT,  self::DEFAULT,  'WARN'],
+        LogLevel::NOTICE    => [6, self::CYAN,        self::DEFAULT,  self::DEFAULT,  'NOTE'],
+        LogLevel::INFO      => [7, self::GREEN,       self::DEFAULT,  self::DEFAULT,  'INFO'],
+        LogLevel::DEBUG     => [8, self::LIGHT_GRAY,  self::DEFAULT,  self::DEFAULT,  'DEBUG'],
     ];
 
     /**
@@ -112,7 +113,7 @@ class Logger extends AbstractLogger
      * @param bool   $gzipFile
      * @param bool   $addDate
      */
-    public function __construct($resource, $level=LogLevel::INFO, $useLocking=false, $gzipFile=false, $addDate=true)
+    public function __construct($resource, string $level=LogLevel::INFO, bool $useLocking=false, bool $gzipFile=false, bool $addDate=true)
     {
         $this->resource     = $resource;
         $this->setLogLevel($level);
@@ -123,9 +124,9 @@ class Logger extends AbstractLogger
 
     /**
      * @param $resource
-     * @return $this
+     * @return LoggerInterface
      */
-    public function setLogFile($resource)
+    public function setLogFile($resource) : LoggerInterface
     {
         $this->resource     = $resource;
 
@@ -133,13 +134,13 @@ class Logger extends AbstractLogger
     }
 
     /**
-     * @param      $string
-     * @param null $foregroundColor
-     * @param null $backgroundColor
+     * @param string $string
+     * @param string $foregroundColor
+     * @param string $backgroundColor
      * @param bool $bold
      * @return string
      */
-    public static function addColour($string, $foregroundColor=null, $backgroundColor=null, $bold=false)
+    public static function addColour(string $string, string $foregroundColor='', string $backgroundColor='', bool $bold=false) : string
     {
         // todo: support bold
         unset($bold);
@@ -161,22 +162,22 @@ class Logger extends AbstractLogger
     }
 
     /**
-     * @param            $string
-     * @param null       $foregroundColor
-     * @param null       $backgroundColor
-     * @param bool|false $bold
+     * @param string    $string
+     * @param string    $foregroundColor
+     * @param string    $backgroundColor
+     * @param bool      $bold
      * @return string
      */
-    public function colourize($string, $foregroundColor = null, $backgroundColor = null, $bold=false)
+    public function colourize(string $string, string $foregroundColor='', string $backgroundColor='', bool $bold=false) : string
     {
         return static::addColour($string, $foregroundColor, $backgroundColor, $bold);
     }
 
     /**
      * @param string $level Ignore logging attempts at a level less the $level
-     * @return static
+     * @return LoggerInterface
      */
-    public function setLogLevel($level)
+    public function setLogLevel(string $level) : LoggerInterface
     {
         if ( ! isset(static::$logLevels[$level]) )
         {
@@ -188,9 +189,9 @@ class Logger extends AbstractLogger
     }
 
     /**
-     * @return $this
+     * @return LoggerInterface
      */
-    public function lock()
+    public function lock() : LoggerInterface
     {
         $this->useLocking = true;
 
@@ -198,9 +199,9 @@ class Logger extends AbstractLogger
     }
 
     /**
-     * @return $this
+     * @return LoggerInterface
      */
-    public function gzipped()
+    public function gzipped() : LoggerInterface
     {
         $this->gzipFile = true;
 
@@ -210,9 +211,9 @@ class Logger extends AbstractLogger
     /**
      * @param callable $fnFormatter
      *
-     * @return $this
+     * @return LoggerInterface
      */
-    public function formatter(callable $fnFormatter)
+    public function formatter(callable $fnFormatter) : LoggerInterface
     {
         $this->formatter = $fnFormatter;
 
@@ -226,12 +227,13 @@ class Logger extends AbstractLogger
      * @param string|object  $message  If an object is passed it must implement __toString()
      * @param array          $context  Placeholders to be substituted in the message
      *
-     * @return static
+     * @return LoggerInterface
      */
-    public function log($level, $message, array $context = [])
+    public function log($level, $message, array $context=[]) : LoggerInterface
     {
         $level = isset(static::$logLevels[$level]) ? $level : LogLevel::INFO;
         list($logLevel, $fore, $back, $style) = static::$logLevels[$level];
+        unset($style);
         if ( $logLevel > $this->level )
         {
             return $this;
@@ -245,17 +247,17 @@ class Logger extends AbstractLogger
             $message = $this->formatMessage($level, $message, $context);
         }
         $this->lastLogEntry = $message;
-        $this->write($this->colourize($message, $fore, $back, $style) . PHP_EOL);
+        $this->write($this->colourize($message, $fore, $back) . PHP_EOL);
 
         return $this;
     }
 
     /**
-     * @param $style
-     * @param $message
+     * @param string $style
+     * @param string $message
      * @return string
      */
-    public static function style($style, $message)
+    public static function style(string $style, string $message) : string
     {
         $style = isset(static::$logLevels[$style]) ? $style : LogLevel::INFO;
         list($logLevel, $fore, $back, $style) = static::$logLevels[$style];
@@ -265,12 +267,12 @@ class Logger extends AbstractLogger
     }
 
     /**
-     * @param       $level
-     * @param       $message
-     * @param array $context
+     * @param string $level
+     * @param string $message
+     * @param array  $context
      * @return string
      */
-    protected function formatMessage($level, $message, array $context = [])
+    protected function formatMessage(string $level, string $message, array $context=[]) : string
     {
         # Handle objects implementing __toString
         $message            = (string) $message;
@@ -287,7 +289,7 @@ class Logger extends AbstractLogger
      *
      * @param  string $content
      */
-    public function write($content)
+    public function write(string $content)
     {
         $resource = $this->getResource();
         if ( $this->useLocking )
@@ -325,7 +327,7 @@ class Logger extends AbstractLogger
     /**
      * @return string
      */
-    public function getLastLogEntry()
+    public function getLastLogEntry() : string
     {
         return $this->lastLogEntry;
     }
