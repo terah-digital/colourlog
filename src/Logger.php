@@ -261,9 +261,9 @@ class Logger extends AbstractLogger
     {
         $style = isset(static::$logLevels[$style]) ? $style : LogLevel::INFO;
         list($logLevel, $fore, $back, $style) = static::$logLevels[$style];
-        unset($logLevel);
+        unset($logLevel, $style);
 
-        return static::addColour($message, $fore, $back, $style);
+        return static::addColour($message, $fore, $back);
     }
 
     /**
