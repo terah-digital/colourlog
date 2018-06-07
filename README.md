@@ -1,6 +1,6 @@
 # colourlog
 
-[![Latest Version](https://img.shields.io/github/release/terah/colourlog.svg?style=flat-square)](https://github.com/terah/colourlog/releases)
+[![Latest Version](https://img.shields.io/github/release/terah/colourlog.svg?style=flat-square)](https://git.terah.com.au/terah/colourlog/releases)
 [![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](LICENSE.md)
 [![Build Status](https://img.shields.io/travis/terah/colourlog/master.svg?style=flat-square)](https://travis-ci.org/terah/colourlog)
 [![Coverage Status](https://img.shields.io/scrutinizer/coverage/g/terah/colourlog.svg?style=flat-square)](https://scrutinizer-ci.com/g/terah/colourlog/code-structure)
@@ -44,7 +44,7 @@ If you discover any security related issues, please email terry@terah.com.au ins
 
 ## Credits
 
-- [Terry Cullen](https://github.com/terah)
+- [Terry Cullen](https://git.terah.com.au/terah)
 - [All Contributors](../../contributors)
 
 ## License
