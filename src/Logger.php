@@ -6,6 +6,11 @@ use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
 
+/**
+ * Class Logger
+ *
+ * @package Terah\ColourLog
+ */
 class Logger extends AbstractLogger
 {
     const BLACK         = 'black';
