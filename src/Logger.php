@@ -2,6 +2,9 @@
 
 namespace Terah\ColourLog;
 
+use Closure;
+use Exception;
+use InvalidArgumentException;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
@@ -48,7 +51,7 @@ class Logger extends AbstractLogger
     /** @var string  */
     protected $separator        = ' | ';
 
-    /** @var \Closure */
+    /** @var Closure */
     protected $formatter        = null;
 
     /** @var string  */
@@ -186,7 +189,7 @@ class Logger extends AbstractLogger
     {
         if ( ! isset(static::$logLevels[$level]) )
         {
-            throw new \InvalidArgumentException("Log level is invalid");
+            throw new InvalidArgumentException("Log level is invalid");
         }
         $this->level = static::$logLevels[$level][0];
 
@@ -310,7 +313,6 @@ class Logger extends AbstractLogger
 
     /**
      * @return mixed|resource
-     * @throws \Exception
      */
     protected function getResource()
     {
@@ -323,7 +325,7 @@ class Logger extends AbstractLogger
         $this->resource         = $this->openResource();
         if ( ! is_resource($this->resource) )
         {
-            throw new \Exception("The resource ({$fileName}) could not be opened");
+            throw new Exception("The resource ({$fileName}) could not be opened");
         }
 
         return $this->resource;

@@ -12,15 +12,10 @@ trait LoggerTrait
     /** @var LoggerInterface */
     protected $logger;
 
-    /**
-     * Sets a logger.
-     *
-     * @param LoggerInterface $logger
-     * @return $this
-     */
-    public function setLogger(LoggerInterface $logger)
+
+    public function setLogger(LoggerInterface $logger) : LoggerInterface
     {
-        $this->logger = $logger;
+        $this->logger           = $logger;
 
         return $this;
     }

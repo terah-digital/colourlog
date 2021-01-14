@@ -2,10 +2,11 @@
 
 namespace Terah\ColourLog\Test;
 
+use PHPUnit_Framework_TestCase;
 use Psr\Log\LogLevel;
 use Terah\ColourLog\Logger;
 
-class LoggerTest extends \PHPUnit_Framework_TestCase
+class LoggerTest extends PHPUnit_Framework_TestCase
 {
     /** @var Logger */
     public $logger  = null;
@@ -119,8 +120,8 @@ class LoggerTest extends \PHPUnit_Framework_TestCase
     protected function readLastLogLine()
     {
         rewind($this->logfile);
-        $line = (string)stream_get_contents($this->logfile);
-        return $line;
+
+        return (string)stream_get_contents($this->logfile);
     }
 
 
