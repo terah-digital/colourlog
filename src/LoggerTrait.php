@@ -9,22 +9,20 @@ use Psr\Log\LoggerInterface;
  */
 trait LoggerTrait
 {
-    /** @var LoggerInterface */
-    protected $logger;
+    protected LoggerInterface $logger;
 
-
-    public function setLogger(LoggerInterface $logger) : LoggerInterface
+    /**
+     * @param LoggerInterface $logger
+     * @return $this
+     */
+    public function setLogger(LoggerInterface $logger)
     {
         $this->logger           = $logger;
 
         return $this;
     }
 
-    /**
-     * Gets a logger.
-     *
-     * @return LoggerInterface
-     */
+
     public function getLogger() : LoggerInterface
     {
         return $this->logger;
